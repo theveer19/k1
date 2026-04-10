@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIMAZO | Engineering Darkness</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root {
+  --dark-bg: #0A0A0A; /* Deepest black for the video theme */
+  --card-bg: #141414; /* Slightly lighter for sections */
+  --accent: #C8A96E;  /* Gold accent */
+  --text-main: #FFFFFF;
+  --text-dim: #A0A0A0;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: var(--dark-bg); color: var(--text-main); font-family: var(--font-body); overflow-x: hidden; }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:1000; display:flex; align-items:center; justify-content:space-between; padding:1.8rem 5vw; background:transparent; transition: all 0.5s ease; }
+.nav-logo { font-family:var(--font-display); font-size:1.8rem; font-weight:600; letter-spacing:0.1em; color: white; text-decoration:none; }
+.nav-links { display:flex; gap:2.5rem; list-style:none; }
+.nav-links a { font-size:0.75rem; letter-spacing:0.2em; text-transform:uppercase; color: white; text-decoration:none; opacity: 0.7; transition: 0.3s; }
+.nav-links a:hover { opacity: 1; color: var(--accent); }
+
+/* HERO FULLSCREEN VIDEO ZOOM */
+#hero { height: 200vh; position: relative; background: #000; }
+.zoom-sticky { position: sticky; top: 0; height: 100vh; width: 100vw; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.hero-title-wrap { position: absolute; z-index: 10; text-align: center; width: 100%; pointer-events: none; }
+.hero-title-wrap h1 { font-family: var(--font-display); font-size: clamp(4rem, 12vw, 11rem); font-weight: 300; line-height: 0.85; text-transform: uppercase; color: white; mix-blend-mode: difference; }
+.hero-title-wrap em { font-style: italic; color: var(--accent); }
+
+.fullscreen-video-wrapper { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 5; }
+.fullscreen-video-wrapper video { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7) contrast(1.2); }
+
+/* SHOWCASE SECTIONS */
+.showcase-container { padding: 10vh 0; background: var(--dark-bg); }
+.showcase-row { min-height: 90vh; display: flex; align-items: center; justify-content: space-between; padding: 0 10%; margin-bottom: 10vh; }
+.showcase-text { width: 35%; opacity: 0; transform: translateY(40px); }
+.showcase-text span { color: var(--accent); letter-spacing: 6px; font-size: 0.7rem; display: block; margin-bottom: 1.2rem; text-transform: uppercase; font-weight: 600; }
+.showcase-text h2 { font-family: var(--font-display); font-size: clamp(2.5rem, 4.5vw, 4.5rem); line-height: 1; margin-bottom: 1.8rem; font-weight: 400; color: #fff; }
+.showcase-text p { font-size: 1.1rem; color: var(--text-dim); line-height: 1.8; font-weight: 300; }
+
+.reveal-box { width: 48%; opacity: 0; position: relative; overflow: hidden; border-radius: 4px; background: rgba(255,255,255,0.02); }
+.reveal-box img { 
+    width: 100%; 
+    height: 75vh;
+    object-fit: contain; 
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.8)); 
+    transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-box:hover img { transform: scale(1.08); }
+
+.reveal-left { transform: translateX(-150px); }
+.reveal-right { transform: translateX(150px); }
+
+/* FOOTER */
+footer { background: #050505; color: white; padding: 12vh 10vw 5vh; position: relative; border-top: 1px solid rgba(255,255,255,0.05); }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; padding-bottom: 8vh; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.footer-brand h3 { font-family: var(--font-display); font-size: 3.5rem; letter-spacing: 5px; margin-bottom: 1.5rem; color: var(--accent); }
+.footer-brand p { opacity: 0.5; max-width: 300px; line-height: 1.6; }
+.footer-links h4 { font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 2rem; color: var(--accent); }
+.footer-links ul { list-style: none; }
+.footer-links li { margin-bottom: 1rem; }
+.footer-links a { color: white; text-decoration: none; opacity: 0.4; transition: opacity 0.3s; font-size: 0.9rem; }
+.footer-links a:hover { opacity: 1; color: var(--accent); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 4vh; opacity: 0.2; font-size: 0.75rem; letter-spacing: 1px; }
+
+@media(max-width:968px){
+  .showcase-row { flex-direction: column !important; text-align: center; padding: 10vh 5%; }
+  .showcase-text, .reveal-box { width: 100%; }
+  .reveal-box img { height: 50vh; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav id="main-nav">
+  <a href="#" class="nav-logo">DIMAZO</a>
+  <ul class="nav-links">
+    <li><a href="#showcase">Showcase</a></li>
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="https://dimazo.in" target="_blank">The House</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="zoom-sticky">
+    <div class="hero-title-wrap">
+      <h1 id="hero-title">Beyond<br><em>The Ordinary</em></h1>
+    </div>
+    <div class="fullscreen-video-wrapper" id="hero-vid">
+      <video autoplay muted loop playsinline id="hero-video-element">
+        <source src="hero.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="showcase-container" id="showcase">
+  
+  <div class="showcase-row">
+    <div class="reveal-box reveal-left" id="prod-1">
+      <img src="https://d1311wbk6unapo.cloudfront.net/NushopCatalogue/tr:f-webp,w-1000,fo-auto/69845e72ccb3e2fbb75343f7/template/1772447180963_NTCNVEQZ7M_2026-03-02_1.jpg" alt="Signature Flask">
+    </div>
+    <div class="showcase-text" id="text-1">
+      <span>01. Collection</span>
+      <h2>Signature Glassware</h2>
+      <p>A fusion of clarity and strength. Our signature series utilizes medical-grade borosilicate, ensuring every sip is as pure as intended.</p>
+    </div>
+  </div>
+
+  <div class="showcase-row" style="flex-direction: row-reverse;">
+    <div class="reveal-box reveal-right" id="prod-2">
+      <img src="https://d1311wbk6unapo.cloudfront.net/NushopCatalogue/tr:f-webp,w-1000,fo-auto/69845e72ccb3e2fbb75343f7/template/1772447180963_CTJN3EZPFY_2026-03-02_2.jpg" alt="Titan Gym Bottle">
+    </div>
+    <div class="showcase-text" id="text-2" style="text-align: right;">
+      <span>02. Performance</span>
+      <h2>The Titan Series</h2>
+      <p>Built for the unyielding. With a 2.2L capacity and high-impact polymers, the Titan is the ultimate companion for endurance and peak performance.</p>
+    </div>
+  </div>
+
+  <div class="showcase-row">
+    <div class="reveal-box reveal-left" id="prod-3">
+      <img src="https://d1311wbk6unapo.cloudfront.net/NushopCatalogue/tr:f-webp,w-1000,fo-auto/69845e72ccb3e2fbb75343f7/template/1772447180963_TVPDP3PPH4_2026-03-02_3.jpg" alt="Airtight Storage">
+    </div>
+    <div class="showcase-text" id="text-3">
+      <span>03. Utility</span>
+      <h2>Smart Preservation</h2>
+      <p>Rethink kitchen efficiency. Our airtight container systems feature precision-engineered vacuum seals to keep your nutrients locked in longer.</p>
+    </div>
+  </div>
+
+  <div class="showcase-row" style="flex-direction: row-reverse;">
+    <div class="reveal-box reveal-right" id="prod-4">
+      <img src="https://d1311wbk6unapo.cloudfront.net/NushopCatalogue/tr:f-webp,w-1000,fo-auto/69845e72ccb3e2fbb75343f7/template/1772447180963_IFS5HF8KR7_2026-03-02_4.jpg" alt="Chef's Choice">
+    </div>
+    <div class="showcase-text" id="text-4" style="text-align: right;">
+      <span>04. Culinary</span>
+      <h2>The Chef’s Palette</h2>
+      <p>Tools designed for masters. Our kitchen accessories bring professional-grade ergonomics to the home kitchen, making every prep a masterpiece.</p>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <h3>DIMAZO</h3>
+      <p>Defining the intersection of industrial engineering and lifestyle aesthetics since 2026.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Innovation Lab</a></li>
+        <li><a href="#">Press Relations</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Products</h4>
+      <ul>
+        <li><a href="#">Signature Glass</a></li>
+        <li><a href="#">Titan Performance</a></li>
+        <li><a href="#">Kitchen Ecosystem</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 DIMAZO GLOBAL. ALL RIGHTS RESERVED.</p>
+    <p>DESIGNED IN INDIA &bull; PRIVACY &bull; TERMS</p>
+  </div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// 1. HERO VIDEO ZOOM
+gsap.to("#hero-video-element", {
+  scale: 1.5,
+  scrollTrigger: {
+    trigger: "#hero",
+    start: "top top",
+    end: "bottom top",
+    scrub: true
+  }
+});
+
+gsap.to("#hero-title", {
+  y: -150,
+  opacity: 0,
+  scrollTrigger: {
+    trigger: "#hero",
+    start: "top top",
+    end: "center top",
+    scrub: true
+  }
+});
+
+// 2. NAV THEME
+ScrollTrigger.create({
+  trigger: "#showcase",
+  start: "top 10%",
+  onEnter: () => gsap.to("nav", { backgroundColor: "rgba(10,10,10,0.9)", backdropFilter: "blur(20px)", borderBottom: "1px solid rgba(255,255,255,0.05)" }),
+  onLeaveBack: () => gsap.to("nav", { backgroundColor: "transparent", backdropFilter: "blur(0px)", borderBottom: "1px solid transparent" })
+});
+
+// 3. STAGGERED REVEALS FOR ALL PRODUCTS
+const revealGroups = [
+  { img: "#prod-1", text: "#text-1" },
+  { img: "#prod-2", text: "#text-2" },
+  { img: "#prod-3", text: "#text-3" },
+  { img: "#prod-4", text: "#text-4" }
+];
+
+revealGroups.forEach(group => {
+  gsap.to(group.img, {
+    x: 0,
+    opacity: 1,
+    scrollTrigger: {
+      trigger: group.img,
+      start: "top 80%",
+      end: "top 20%",
+      scrub: 1.5
+    }
+  });
+
+  gsap.to(group.text, {
+    y: 0,
+    opacity: 1,
+    duration: 1.2,
+    ease: "power3.out",
+    scrollTrigger: {
+      trigger: group.text,
+      start: "top 85%"
+    }
+  });
+});
+
+</script>
+</body>
+</html>
